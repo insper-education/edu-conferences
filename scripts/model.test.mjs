@@ -99,14 +99,15 @@ test('manual substitui automático ausente, estimado ou não confirmado; confirm
  const {timelineScale} = await import('../assets/timeline.js');
  assert.equal(timelineScale([base],new Date(2026,10,22)).rows[0].venue.deadline,'2027-01-18');
 });
-test('EduComp conserva o automático e mostra a correção manual', async () => {
+test('EduComp usa o prazo automático confirmado e preserva o registro manual', async () => {
  const {resolveDeadline} = await import('../assets/model.js');
  const venues = JSON.parse(await readFile('data/conferences.json','utf8'));
  const raw = venues.find(v=>v.id==='educomp-2027');
- assert.equal(raw.deadline,'2026-12');
- assert.equal(raw.deadline_status,'estimated');
+ assert.equal(raw.deadline,'2027-01-18');
+ assert.equal(raw.deadline_status,'confirmed');
+ assert.equal(raw.deadline_manual.date,'2027-01-18');
  assert.equal(resolveDeadline(raw).deadline,'2027-01-18');
- assert.equal(resolveDeadline(raw).deadline_origin,'manual');
+ assert.equal(resolveDeadline(raw).deadline_origin,'automatic');
 });
 
 test('mostra só a próxima edição e promove a seguinte após encerrar no fuso correto', async () => {
@@ -166,13 +167,13 @@ test('timeline e lista seguem deadlines mesmo com eventos em ordem diferente e p
   {id:'month',conferencia:'Mês',deadline:'2027-02',deadline_precision:'month',event_start:'2027-08-01',event_precision:'day'},
   {id:'past',conferencia:'Prazo encerrado',deadline:'2026-10-01',deadline_precision:'day',event_start:'2027-11-01',event_precision:'day'}
  ];
- const expected=['manual','month','later','past','unknown'];
+ const expected=['past','manual','month','later','unknown'];
  assert.deepEqual(selectVenues(venues,{},now).map(v=>v.id),expected);
  assert.deepEqual(timelineScale(venues,now).rows.map(row=>row.venue.id),expected);
  assert.equal(venues[2].deadline,'2027-04');
 });
 
-test('próximos deadlines vêm antes dos encerrados respeitando AoE e mês estimado', () => {
+test('deadlines encerrados permanecem antes dos próximos em ordem cronológica', () => {
  const venues=[
   {id:'old',conferencia:'Antigo',deadline:'2026-12-01',deadline_precision:'day'},
   {id:'future',conferencia:'Futuro',deadline:'2027-02-01',deadline_precision:'day'},
@@ -182,6 +183,6 @@ test('próximos deadlines vêm antes dos encerrados respeitando AoE e mês estim
   {id:'month',conferencia:'Estimado',deadline:'2027-01',deadline_precision:'month'}
  ];
  const order = instant => selectVenues(venues,{},new Date(instant)).map(v=>v.id);
- assert.deepEqual(order('2027-01-12T11:58:00Z'),['month','aoe','future','recent','old','unknown']);
- assert.deepEqual(order('2027-01-12T12:00:00Z'),['month','future','aoe','recent','old','unknown']);
+ assert.deepEqual(order('2027-01-12T11:58:00Z'),['old','month','recent','aoe','future','unknown']);
+ assert.deepEqual(order('2027-01-12T12:00:00Z'),['old','month','recent','aoe','future','unknown']);
 });

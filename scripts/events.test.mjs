@@ -45,12 +45,13 @@ test('37 registros têm metadados de pesquisa; projeções não herdam local', a
  const data=JSON.parse(await readFile('data/conferences.json','utf8'));
  assert.equal(data.length,37);
  for (const v of data) validateEvent(v);
- assert.equal(data.filter(v=>v.event_status==='confirmed').length,18);
- assert.equal(data.filter(v=>v.event_status==='estimated').length,19);
+ assert.equal(data.filter(v=>v.event_status==='confirmed').length,20);
+ assert.equal(data.filter(v=>v.event_status==='estimated').length,17);
  const comped=data.find(v=>v.slug==='comped');
  assert.equal(comped.event_status,'confirmed');
- assert.equal(comped.event_precision,'month');
- assert.equal(comped.event_end,null);
+ assert.equal(comped.event_precision,'day');
+ assert.equal(comped.event_start,'2027-09-28');
+ assert.equal(comped.event_end,'2027-10-02');
  assert.equal(comped.event_city,'São Paulo');
  const sefi=data.find(v=>v.id==='sefi-2028');
  assert.equal(sefi.event_start,'2028-07-03');

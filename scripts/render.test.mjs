@@ -19,7 +19,9 @@ test('app exibe o catálogo completo sem controles de filtro', async () => {
   await import('../assets/app.js');
   const timeline = element('results').innerHTML;
   assert.match(timeline,/18 de jan\. de 2027/);
-  assert.match(timeline,/Inserido manualmente/);
+  assert.match(timeline,/Campo automático/);
+  assert.match(timeline,/deadline-row closed/);
+  assert.match(timeline,/· encerrado<\/small>/);
   assert.match(timeline,/🇧🇷/);
   assert.match(timeline,/aria-label="Conferência brasileira"/);
   for (const flag of ['🇺🇸','🇨🇦','🇲🇽','🇧🇴','🇦🇺','🇮🇳','🇪🇺']) {
@@ -33,7 +35,9 @@ test('app exibe o catálogo completo sem controles de filtro', async () => {
   const list = element('results').innerHTML;
   assert.match(list,/18 de jan\. de 2027/);
   assert.match(list,/Artigos completos/);
-  assert.match(list,/Inserido manualmente/);
+  assert.match(list,/<tr id="sigcse-ts-2027" class="closed">/);
+  assert.match(list,/>Encerrado<\/span>/);
+  assert.ok(list.indexOf('id="sigcse-ts-2027"') < list.indexOf('id="educomp-2027"'));
   assert.match(timeline,/ITiCSE/i);
   assert.match(timeline,/Koli Calling/);
   assert.match(timeline,/<th scope="col">Deadline<\/th><th scope="col">Data da conferência<\/th>/);
@@ -41,9 +45,10 @@ test('app exibe o catálogo completo sem controles de filtro', async () => {
   assert.match(timeline,/event-marker event-range certainty-estimated/);
   assert.match(timeline,/Realização:.*Dallas, Estados Unidos/);
   assert.match(timeline,/<span class="sub event-location">São Paulo, Brasil<\/span>/);
-  assert.match(timeline,/Confirmado · dias a confirmar/);
+  assert.match(timeline,/28 de set\. de 2027 – 02 de out\. de 2027/);
+  assert.match(timeline,/Estimativa · dias a confirmar/);
   assert.match(timeline,/Local a confirmar/);
-  assert.match(element('last-updated').textContent,/Catálogo atualizado automaticamente em: 22\/11\/2026/);
+  assert.match(element('last-updated').textContent,/Catálogo atualizado automaticamente em: 09\/12\/2026/);
   const data = JSON.parse(await readFile('data/conferences.json','utf8'));
   const slugs = new Set(data.map(v=>v.slug));
   assert.equal((timeline.match(/<tr id=/g)||[]).length,slugs.size);
