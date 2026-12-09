@@ -19,10 +19,13 @@ export function timelineScale(venues, now = new Date()) {
   const from = Math.max(start,marker.start), to = Math.min(end,marker.end);
   return {...marker,left:position(from),width:position(to)-position(from),clippedStart:marker.start<start,clippedEnd:marker.end>end};
  };
- const rows = selectVenues(venues,{},now).map(venue => ({venue,
-  deadline:clip(interval(venue.deadline,null,venue.deadline_precision)),
-  event:clip(interval(venue.event_start,venue.event_end,venue.event_precision,true))
- })).filter(row => row.deadline || row.event);
+ const rows = selectVenues(venues,{},now).map(venue => {
+  const deadline = clip(interval(venue.deadline,null,venue.deadline_precision));
+  const nextDeadline = !deadline && venue.next_edition?.deadline
+   ? clip(interval(venue.next_edition.deadline,null,venue.next_edition.deadline_precision)) : null;
+  return {venue, deadline, nextDeadline,
+   event:clip(interval(venue.event_start,venue.event_end,venue.event_precision,true))};
+ }).filter(row => row.deadline || row.nextDeadline || row.event);
  if (!rows.length) return null;
  const months = [];
  for (let tick = start; tick < end;) {

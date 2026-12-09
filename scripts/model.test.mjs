@@ -186,3 +186,25 @@ test('deadlines encerrados permanecem antes dos próximos em ordem cronológica'
  assert.deepEqual(order('2027-01-12T11:58:00Z'),['old','month','recent','aoe','future','unknown']);
  assert.deepEqual(order('2027-01-12T12:00:00Z'),['old','month','recent','aoe','future','unknown']);
 });
+
+test('quando deadline da edição atual já passou, timeline exibe o deadline da próxima edição dentro de 1 ano', async () => {
+ const {upcomingVenues} = await import('../assets/model.js');
+ const {timelineScale} = await import('../assets/timeline.js');
+ const raw = JSON.parse(await readFile('data/conferences.json','utf8'));
+ const now = new Date(2026,11,9);
+ const current = upcomingVenues(raw, now);
+ const sigcse = current.find(v => v.slug === 'sigcse-ts');
+ assert.equal(sigcse.id, 'sigcse-ts-2027');
+ assert.equal(sigcse.next_edition.id, 'sigcse-ts-2028');
+ assert.equal(sigcse.next_edition.deadline, '2027-06');
+ const edunine = current.find(v => v.slug === 'edunine');
+ assert.equal(edunine.id, 'edunine-2027');
+ assert.equal(edunine.next_edition.id, 'edunine-2028');
+ assert.equal(edunine.next_edition.deadline, '2027-09');
+ const scale = timelineScale(current, now);
+ const sigcseRow = scale.rows.find(r => r.venue.id === 'sigcse-ts-2027');
+ assert.equal(sigcseRow.deadline, null);
+ assert.ok(sigcseRow.event);
+ assert.ok(sigcseRow.nextDeadline);
+ assert.ok(sigcseRow.event.left < sigcseRow.nextDeadline.left);
+});

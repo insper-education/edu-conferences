@@ -55,7 +55,19 @@ export function upcomingVenues(venues, now = new Date()) {
    selected = estimateEdition(previous,year);
    while (!editionIsUpcoming(selected,now)) selected = estimateEdition(previous,++year);
   }
-  if (selected) result.push(selected);
+  if (selected) {
+   if (statusOf(selected,now) === 'closed') {
+    const nextYear = selected.ano_edicao+1;
+    const existingNext = editions.find(e => e.ano_edicao === nextYear);
+    const nextCandidate = existingNext
+     ? (!existingNext.deadline && selected.deadline ? estimateEdition(selected,nextYear,existingNext) : existingNext)
+     : (selected.deadline ? estimateEdition(selected,nextYear) : null);
+    if (nextCandidate?.deadline && statusOf(nextCandidate,now) !== 'closed') {
+     selected = {...selected, next_edition:nextCandidate};
+    }
+   }
+   result.push(selected);
+  }
  }
  return result;
 }

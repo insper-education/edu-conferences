@@ -22,6 +22,9 @@ test('app exibe o catálogo completo sem controles de filtro', async () => {
   assert.match(timeline,/Campo automático/);
   assert.match(timeline,/deadline-row closed/);
   assert.match(timeline,/· encerrado<\/small>/);
+  assert.match(timeline,/Próx\. \(2028\): jun\. de 2027/);
+  assert.match(timeline,/month-range certainty-estimated next-edition/);
+  assert.match(timeline,/SIGCSE TS — Technical Symposium on Computer Science Education · 2028 — Deadline: jun\. de 2027/);
   assert.match(timeline,/🇧🇷/);
   assert.match(timeline,/aria-label="Conferência brasileira"/);
   for (const flag of ['🇺🇸','🇨🇦','🇲🇽','🇧🇴','🇦🇺','🇮🇳','🇪🇺']) {
