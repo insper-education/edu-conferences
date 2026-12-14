@@ -51,7 +51,10 @@ test('app exibe o catálogo completo sem controles de filtro', async () => {
   assert.match(timeline,/28 de set\. de 2027 – 02 de out\. de 2027/);
   assert.match(timeline,/Estimativa · dias a confirmar/);
   assert.match(timeline,/Local a confirmar/);
-  assert.match(element('last-updated').textContent,/Catálogo atualizado automaticamente em: 09\/12\/2026/);
+  assert.match(timeline,/Manaus, Brasil/);
+  assert.match(timeline,/WEI/);
+  assert.match(timeline,/SBIE/);
+  assert.match(element('last-updated').textContent,/Catálogo atualizado automaticamente em: 14\/12\/2026/);
   const data = JSON.parse(await readFile('data/conferences.json','utf8'));
   const slugs = new Set(data.map(v=>v.slug));
   assert.equal((timeline.match(/<tr id=/g)||[]).length,slugs.size);

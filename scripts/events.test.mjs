@@ -41,12 +41,12 @@ test('projeção não copia dias, duração ou local e conserva os campos da nov
  assert.equal(selected.event_status,'confirmed');
  assert.equal(selected.deadline,'2027-10');
 });
-test('37 registros têm metadados de pesquisa; projeções não herdam local', async () => {
+test('41 registros têm metadados de pesquisa; projeções não herdam local', async () => {
  const data=JSON.parse(await readFile('data/conferences.json','utf8'));
- assert.equal(data.length,37);
+ assert.equal(data.length,41);
  for (const v of data) validateEvent(v);
- assert.equal(data.filter(v=>v.event_status==='confirmed').length,20);
- assert.equal(data.filter(v=>v.event_status==='estimated').length,17);
+ assert.equal(data.filter(v=>v.event_status==='confirmed').length,22);
+ assert.equal(data.filter(v=>v.event_status==='estimated').length,19);
  const comped=data.find(v=>v.slug==='comped');
  assert.equal(comped.event_status,'confirmed');
  assert.equal(comped.event_precision,'day');

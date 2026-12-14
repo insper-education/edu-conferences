@@ -9,12 +9,12 @@ test('datas parciais e ausentes não viram prazos exatos', () => {
  assert.equal(statusOf({deadline:'2026-11-19',deadline_precision:'day'},now),'open');
  assert.equal(statusOf({deadline:'2026-11-18',deadline_precision:'day'},now),'closed');
 });
-test('37 edições preservadas, filtros combinados e busca sem acentos', async () => {
+test('41 edições preservadas, filtros combinados e busca sem acentos', async () => {
  const venues = JSON.parse(await readFile('data/conferences.json','utf8'));
- assert.equal(venues.length,37);
- assert.equal(new Set(venues.map(v=>v.slug)).size,19);
- assert.equal(selectVenues(venues,{year:'2027'}).length,19);
- assert.equal(selectVenues(venues,{year:'2028'}).length,18);
+ assert.equal(venues.length,41);
+ assert.equal(new Set(venues.map(v=>v.slug)).size,21);
+ assert.equal(selectVenues(venues,{year:'2027'}).length,21);
+ assert.equal(selectVenues(venues,{year:'2028'}).length,20);
  assert.equal(selectVenues(venues,{query:'simposio',year:'2027'})[0].slug,'educomp');
  assert.equal(selectVenues(venues,{query:'inexistente'}).length,0);
  assert.equal(venues.find(v=>v.id==='sigcse-ts-2027').deadline,'2026-06-26');
@@ -148,13 +148,15 @@ test('estimativa mensal encerra após o último dia; catálogo preserva eventos 
  const raw=JSON.parse(await readFile('data/conferences.json','utf8'));
  const now=new Date(2026,10,19);
  const current=upcomingVenues(raw,now);
- assert.equal(current.length,19);
- assert.equal(new Set(current.map(v=>v.slug)).size,19);
+ assert.equal(current.length,21);
+ assert.equal(new Set(current.map(v=>v.slug)).size,21);
  assert.ok(current.every(v=>v.event_start >= '2026-11'));
  assert.equal(current.find(v=>v.slug==='iticse').ano_edicao,2027);
  assert.equal(current.find(v=>v.slug==='educon').ano_edicao,2027);
  assert.equal(current.find(v=>v.slug==='edunine').deadline,'2026-09-30');
  assert.equal(current.find(v=>v.slug==='educomp').deadline,'2027-01-18');
+ assert.equal(current.find(v=>v.slug==='wei').event_city,'Manaus');
+ assert.equal(current.find(v=>v.slug==='sbie').event_city,'São Paulo');
 });
 
 test('timeline e lista seguem deadlines mesmo com eventos em ordem diferente e prazo fora da janela', async () => {
